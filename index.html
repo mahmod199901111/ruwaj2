@@ -1185,13 +1185,22 @@
     }
 
     // Auto restore session
-    (function init() {
-      const sid = localStorage.getItem('rawaj_session_id');
-      if (sid) {
-        const u = db.users.find(x => String(x.id) === sid && !x.deleted);
-        if (u) { currentUser = u; enterApp(); }
-      }
-    })();
+(async function init() {
+  const { data: { session }, error } = await sb.auth.getSession();
+  if (error || !session?.user) return;
+
+  const { data: profile } = await sb
+    .from('profiles')
+    .select('*')
+    .eq('id', session.user.id)
+    .single();
+
+  if (profile) {
+    currentUser = profile;
+    enterApp();
+  }
+})();
+
   </script>
 </body>
 </html>
