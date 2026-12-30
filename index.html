@@ -7,143 +7,353 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script>
-    const SUPABASE_URL = "https://uuigfspavakapzrazyo.supabase.co";
-    const SUPABASE_ANON_KEY = "sb_publishable_v3E891mlULizxU18ujCLWg_qRxwIQNe";
-    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-  </script>
   <style>
     :root {
-      --primary: #f59e0b; --primary-dark: #d97706; --navy: #0f172a; --bg: #f1f5f9;
-      --text: #0f172a; --muted: #64748b; --border: #e2e8f0; --green: #10b981;
-      --green-dark: #059669; --red: #ef4444; --red-dark: #dc2626; --blue: #0284c7;
+      --primary: #f59e0b;
+      --primary-dark: #d97706;
+      --navy: #0f172a;
+      --navy-light: #1e293b;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --green: #10b981;
+      --green-dark: #059669;
+      --red: #ef4444;
+      --red-dark: #dc2626;
+      --blue: #0284c7;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; -webkit-tap-highlight-color: transparent; }
     body { background: var(--bg); color: var(--text); min-height: 100vh; overflow-x: hidden; }
     .hidden { display: none !important; }
-    .auth-wrapper { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%); }
-    .auth-card { width: 100%; max-width: 420px; background: #fff; border-radius: 22px; padding: 28px 22px; box-shadow: 0 12px 35px rgba(15,23,42,0.1); border-top: 6px solid var(--primary); }
+
+    /* Auth Screen */
+    .auth-wrapper {
+      min-height: 100vh; display: flex; align-items: center; justify-content: center;
+      padding: 20px; background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+    }
+    .auth-card {
+      width: 100%; max-width: 420px; background: #fff; border-radius: 22px;
+      padding: 28px 22px; box-shadow: 0 12px 35px rgba(15,23,42,0.1);
+      border-top: 6px solid var(--primary);
+    }
     .auth-brand { text-align: center; margin-bottom: 20px; }
     .auth-brand h1 { font-size: 26px; font-weight: 800; color: var(--navy); }
     .auth-brand p { font-size: 13px; color: var(--muted); }
-    .auth-tabs { display: grid; grid-template-columns: 1fr 1fr; background: #f1f5f9; border-radius: 12px; padding: 4px; margin-bottom: 20px; }
-    .auth-tab { border: none; background: transparent; padding: 10px; border-radius: 10px; font-weight: 700; font-size: 14px; color: var(--muted); cursor: pointer; }
+    .auth-tabs {
+      display: grid; grid-template-columns: 1fr 1fr; background: #f1f5f9;
+      border-radius: 12px; padding: 4px; margin-bottom: 20px;
+    }
+    .auth-tab {
+      border: none; background: transparent; padding: 10px; border-radius: 10px;
+      font-weight: 700; font-size: 14px; color: var(--muted); cursor: pointer; transition: 0.2s;
+    }
     .auth-tab.active { background: #fff; color: var(--navy); box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
     .form-group { margin-bottom: 14px; }
     .form-group label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 6px; color: var(--navy); }
-    .form-control { width: 100%; padding: 12px 14px; border: 1.5px solid var(--border); border-radius: 12px; font-size: 14px; outline: none; background: #fff; }
+    .form-control {
+      width: 100%; padding: 12px 14px; border: 1.5px solid var(--border);
+      border-radius: 12px; font-size: 14px; outline: none; transition: 0.2s; background: #fff;
+    }
     .form-control:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(245,158,11,0.15); }
-    .btn { width: 100%; padding: 12px 16px; border: none; border-radius: 12px; font-size: 15px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+    .btn {
+      width: 100%; padding: 12px 16px; border: none; border-radius: 12px;
+      font-size: 15px; font-weight: 700; cursor: pointer; transition: 0.2s;
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    }
     .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-dark); }
     .btn-navy { background: var(--navy); color: #fff; }
     .btn-green { background: var(--green); color: #fff; }
     .btn-red { background: var(--red); color: #fff; }
     .btn-sm { padding: 7px 12px; font-size: 12px; border-radius: 8px; width: auto; }
     .btn-outline { background: #fff; border: 1.5px solid var(--border); color: var(--navy); }
-    .msg-box { padding: 10px 12px; border-radius: 10px; font-size: 13px; font-weight: 600; margin-bottom: 14px; display: none; }
+    .msg-box {
+      padding: 10px 12px; border-radius: 10px; font-size: 13px; font-weight: 600;
+      margin-bottom: 14px; display: none;
+    }
     .msg-error { background: #fee2e2; color: #b91c1c; border: 1px solid #fecaca; display: block; }
     .msg-success { background: #d1fae5; color: #047857; border: 1px solid #a7f3d0; display: block; }
     .msg-info { background: #fef3c7; color: #92400e; border: 1px solid #fde68a; display: block; }
-    .topbar { background: #fff; padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 50; }
+
+    /* Top Header */
+    .topbar {
+      background: #fff; padding: 10px 14px; display: flex; align-items: center;
+      justify-content: space-between; gap: 10px; border-bottom: 1px solid var(--border);
+      position: sticky; top: 0; z-index: 50;
+    }
     .topbar-right { display: flex; align-items: center; gap: 10px; }
-    .btn-home { background: var(--navy); color: #fff; border: none; padding: 8px 14px; border-radius: 10px; font-weight: 700; font-size: 13px; cursor: pointer; }
+    .btn-home {
+      background: var(--navy); color: #fff; border: none; padding: 8px 14px;
+      border-radius: 10px; font-weight: 700; font-size: 13px; cursor: pointer;
+      display: flex; align-items: center; gap: 6px;
+    }
     .brand-mini { font-weight: 800; font-size: 15px; color: var(--navy); line-height: 1.1; }
     .topbar-left { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; font-size: 12px; font-weight: 700; }
     .user-pill { background: #f8fafc; border: 1px solid var(--border); padding: 5px 10px; border-radius: 8px; display: flex; align-items: center; gap: 8px; }
     .user-balance { color: var(--green-dark); direction: ltr; }
     .btn-logout { background: #fee2e2; color: #dc2626; border: none; padding: 5px 10px; border-radius: 8px; font-weight: 700; font-size: 12px; cursor: pointer; }
-    .ticker-bar { display: flex; align-items: center; background: #fff; border-bottom: 2px solid var(--primary); overflow: hidden; height: 38px; }
-    .ticker-label { background: var(--primary); color: #fff; font-weight: 800; font-size: 12px; padding: 0 12px; height: 100%; display: flex; align-items: center; white-space: nowrap; }
-    .ticker-content { flex: 1; overflow: hidden; white-space: nowrap; }
-    .ticker-text { display: inline-block; padding-left: 100%; font-size: 13px; font-weight: 700; color: var(--navy); animation: marquee 18s linear infinite; }
+
+    /* Announcement Ticker */
+    .ticker-bar {
+      display: flex; align-items: center; background: #fff; border-bottom: 2px solid var(--primary);
+      overflow: hidden; height: 38px;
+    }
+    .ticker-label {
+      background: var(--primary); color: #fff; font-weight: 800; font-size: 12px;
+      padding: 0 12px; height: 100%; display: flex; align-items: center; white-space: nowrap; z-index: 2;
+    }
+    .ticker-content { flex: 1; overflow: hidden; white-space: nowrap; position: relative; }
+    .ticker-text {
+      display: inline-block; padding-left: 100%; font-size: 13px; font-weight: 700; color: var(--navy);
+      animation: marquee 18s linear infinite;
+    }
     .ticker-text.paused { animation-play-state: paused; }
-    @keyframes marquee { 0% { transform: translateX(0); } 100% { transform: translateX(100%); } }
-    .ticker-toggle { background: #fff; border: none; border-right: 1px solid var(--border); padding: 0 10px; height: 100%; cursor: pointer; font-weight: 800; color: var(--navy); }
+    @keyframes marquee {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(100%); }
+    }
+    .ticker-toggle {
+      background: #fff; border: none; border-right: 1px solid var(--border);
+      padding: 0 10px; height: 100%; cursor: pointer; font-weight: 800; color: var(--navy);
+    }
+
+    /* Main Container */
     .container { max-width: 960px; margin: 0 auto; padding: 14px; }
-    .home-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 6px; }
+
+    /* Home Grid */
+    .home-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 6px;
+    }
     @media (min-width: 640px) { .home-grid { grid-template-columns: repeat(4, 1fr); gap: 16px; } }
-    .menu-tile { background: #fff; border-radius: 16px; padding: 16px 10px; text-align: center; box-shadow: 0 4px 12px rgba(15,23,42,0.05); cursor: pointer; border: 1px solid var(--border); display: flex; flex-direction: column; align-items: center; gap: 10px; }
-    .menu-icon { width: 52px; height: 52px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 24px; color: #fff; }
-    .menu-title { font-size: 12px; font-weight: 700; color: var(--navy); }
-    .panel { background: #fff; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 14px rgba(15,23,42,0.06); border: 1px solid var(--border); margin-bottom: 16px; }
-    .panel-header { background: var(--primary); color: #fff; padding: 12px 16px; font-weight: 800; font-size: 15px; display: flex; align-items: center; justify-content: space-between; }
+    .menu-tile {
+      background: #fff; border-radius: 16px; padding: 16px 10px; text-align: center;
+      box-shadow: 0 4px 12px rgba(15,23,42,0.05); cursor: pointer; transition: 0.2s;
+      border: 1px solid var(--border); display: flex; flex-direction: column; align-items: center; gap: 10px;
+    }
+    .menu-tile:active { transform: scale(0.96); }
+    .menu-icon {
+      width: 52px; height: 52px; border-radius: 14px; display: flex; align-items: center;
+      justify-content: center; font-size: 24px; color: #fff;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.12);
+    }
+    .menu-title { font-size: 12px; font-weight: 700; color: var(--navy); line-height: 1.3; }
+
+    /* Cards & Panels */
+    .panel {
+      background: #fff; border-radius: 16px; overflow: hidden;
+      box-shadow: 0 4px 14px rgba(15,23,42,0.06); border: 1px solid var(--border); margin-bottom: 16px;
+    }
+    .panel-header {
+      background: var(--primary); color: #fff; padding: 12px 16px; font-weight: 800;
+      font-size: 15px; display: flex; align-items: center; justify-content: space-between;
+    }
     .panel-header.navy { background: var(--navy); }
     .panel-body { padding: 16px; }
-    .products-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin-top: 12px; }
+
+    /* Products Grid (2 columns mobile) */
+    .products-grid {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin-top: 12px;
+    }
     @media (min-width: 640px) { .products-grid { grid-template-columns: repeat(4, 1fr); } }
-    .product-card { background: #fff; border-radius: 16px; overflow: hidden; cursor: pointer; border: 2px solid #f59e0b; display: flex; flex-direction: column; }
-    .product-name-bar { background: linear-gradient(90deg, #f59e0b, #d97706); color: #fff; text-align: center; padding: 6px 8px; font-size: 13px; font-weight: 800; }
-    .product-img-wrap { aspect-ratio: 1 / 1; background: #0f172a; padding: 8px; }
-    .product-img-wrap img { width: 100%; height: 100%; object-fit: cover; border-radius: 12px; }
+    .product-card {
+      background: #fff; border-radius: 16px; overflow: hidden; cursor: pointer;
+      border: 2px solid #f59e0b; box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+      transition: 0.2s; display: flex; flex-direction: column;
+    }
+    .product-card:active { transform: scale(0.97); }
+    .product-name-bar {
+      background: linear-gradient(90deg, #f59e0b, #d97706); color: #fff;
+      text-align: center; padding: 6px 8px; font-size: 13px; font-weight: 800;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .product-img-wrap {
+      aspect-ratio: 1 / 1; background: #0f172a; padding: 8px; display: flex;
+      align-items: center; justify-content: center;
+    }
+    .product-img-wrap img {
+      width: 100%; height: 100%; object-fit: cover; border-radius: 12px;
+      border: 2px solid rgba(255,255,255,0.2);
+    }
+
+    /* Package Horizontal Cards */
     .packages-list { display: flex; flex-direction: column; gap: 12px; margin-top: 12px; }
-    .pkg-card { background: #fff; border-radius: 12px; border: 1px solid var(--border); display: flex; align-items: stretch; overflow: hidden; cursor: pointer; position: relative; min-height: 88px; }
-    .pkg-price-badge { position: absolute; top: 0; left: 0; background: var(--primary); color: #fff; padding: 4px 10px; font-size: 12px; font-weight: 800; border-bottom-right-radius: 10px; direction: ltr; }
-    .pkg-img { width: 90px; min-width: 90px; background: #0f172a; }
+    .pkg-card {
+      background: #fff; border-radius: 12px; border: 1px solid var(--border);
+      box-shadow: 0 3px 10px rgba(0,0,0,0.06); display: flex; align-items: stretch;
+      overflow: hidden; cursor: pointer; position: relative; min-height: 88px;
+    }
+    .pkg-price-badge {
+      position: absolute; top: 0; left: 0; background: var(--primary); color: #fff;
+      padding: 4px 10px; font-size: 12px; font-weight: 800; border-bottom-right-radius: 10px;
+      direction: ltr;
+    }
+    .pkg-img {
+      width: 90px; min-width: 90px; background: #0f172a; display: flex; align-items: center; justify-content: center;
+    }
     .pkg-img img { width: 100%; height: 100%; object-fit: cover; }
-    .pkg-info { flex: 1; padding: 28px 14px 12px 14px; display: flex; align-items: center; font-size: 15px; font-weight: 800; color: var(--navy); }
+    .pkg-info {
+      flex: 1; padding: 28px 14px 12px 14px; display: flex; align-items: center; justify-content: flex-start;
+      font-size: 15px; font-weight: 800; color: var(--navy);
+    }
+
+    /* Tables */
     .table-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 560px; }
     th, td { padding: 10px 8px; text-align: center; border-bottom: 1px solid var(--border); }
     th { background: var(--primary); color: #fff; font-weight: 800; white-space: nowrap; }
+    tr:nth-child(even) { background: #f8fafc; }
     .col-capital { background: #e0f2fe !important; color: #0369a1; font-weight: 700; direction: ltr; }
     .col-bal { background: #dbeafe !important; color: #1d4ed8; font-weight: 800; direction: ltr; }
     .col-debt { background: #fee2e2 !important; color: #dc2626; font-weight: 800; direction: ltr; }
     .col-total { background: #1e293b !important; color: #fff; font-weight: 800; direction: ltr; }
-    .switch-row { display: flex; align-items: center; justify-content: space-between; border: 1.5px solid var(--border); border-radius: 12px; padding: 10px 14px; margin-bottom: 14px; }
+
+    /* Toggle Switch */
+    .switch-row {
+      display: flex; align-items: center; justify-content: space-between;
+      border: 1.5px solid var(--border); border-radius: 12px; padding: 10px 14px; margin-bottom: 14px;
+    }
     .switch { position: relative; display: inline-block; width: 48px; height: 26px; }
     .switch input { opacity: 0; width: 0; height: 0; }
-    .slider { position: absolute; cursor: pointer; inset: 0; background: #cbd5e1; border-radius: 34px; }
-    .slider:before { position: absolute; content: ""; height: 20px; width: 20px; right: 3px; bottom: 3px; background: #fff; transition: 0.3s; border-radius: 50%; }
+    .slider {
+      position: absolute; cursor: pointer; inset: 0; background: #cbd5e1;
+      transition: 0.3s; border-radius: 34px;
+    }
+    .slider:before {
+      position: absolute; content: ""; height: 20px; width: 20px; right: 3px; bottom: 3px;
+      background: #fff; transition: 0.3s; border-radius: 50%;
+    }
     input:checked + .slider { background: var(--green); }
     input:checked + .slider:before { transform: translateX(-22px); }
-    .bal-card { background: #fff; border-radius: 14px; padding: 14px; display: flex; align-items: center; justify-content: space-between; border: 1px solid var(--border); margin-bottom: 12px; }
-    .bal-icon { width: 52px; height: 52px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 800; color: #fff; }
+
+    /* Balance Summary Cards */
+    .bal-card {
+      background: #fff; border-radius: 14px; padding: 14px; display: flex;
+      align-items: center; justify-content: space-between; border: 1px solid var(--border);
+      margin-bottom: 12px; box-shadow: 0 3px 10px rgba(0,0,0,0.04);
+    }
+    .bal-icon {
+      width: 52px; height: 52px; border-radius: 12px; display: flex; align-items: center;
+      justify-content: center; font-size: 24px; font-weight: 800; color: #fff;
+    }
     .bal-info { text-align: left; }
     .bal-title { font-size: 13px; color: var(--muted); font-weight: 700; }
     .bal-val { font-size: 22px; font-weight: 800; direction: ltr; }
-    .order-card { background: #fff; border: 2px solid var(--green); border-radius: 14px; padding: 12px 14px; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+
+    /* Order Cards */
+    .order-card {
+      background: #fff; border: 2px solid var(--green); border-radius: 14px;
+      padding: 12px 14px; margin-bottom: 12px; display: flex; align-items: center;
+      justify-content: space-between; gap: 12px;
+    }
     .order-fav { font-size: 22px; cursor: pointer; color: #cbd5e1; }
     .order-fav.active { color: #f59e0b; }
-    .upload-box { border: 2px dashed var(--border); border-radius: 12px; padding: 14px; text-align: center; cursor: pointer; background: #f8fafc; margin-bottom: 12px; }
+
+    /* File Upload Box */
+    .upload-box {
+      border: 2px dashed var(--border); border-radius: 12px; padding: 14px;
+      text-align: center; cursor: pointer; background: #f8fafc; margin-bottom: 12px;
+    }
+    .upload-box:hover { border-color: var(--primary); }
     .upload-preview { width: 70px; height: 70px; object-fit: cover; border-radius: 10px; margin-top: 8px; }
-    .modal-backdrop { position: fixed; inset: 0; background: rgba(15,23,42,0.6); z-index: 100; display: flex; align-items: center; justify-content: center; padding: 16px; }
-    .modal { background: #fff; width: 100%; max-width: 420px; border-radius: 18px; overflow: hidden; }
+
+    /* Sub Tabs */
+    .sub-tabs { display: flex; gap: 8px; margin-bottom: 14px; overflow-x: auto; padding-bottom: 4px; }
+    .sub-tab {
+      padding: 8px 16px; border-radius: 20px; border: 1.5px solid var(--border);
+      background: #fff; font-weight: 700; font-size: 13px; cursor: pointer; white-space: nowrap;
+    }
+    .sub-tab.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15,23,42,0.6); z-index: 100;
+      display: flex; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal {
+      background: #fff; width: 100%; max-width: 420px; border-radius: 18px; overflow: hidden;
+      box-shadow: 0 20px 45px rgba(0,0,0,0.25);
+    }
     .modal-header { background: var(--navy); color: #fff; padding: 14px 16px; font-weight: 800; display: flex; justify-content: space-between; align-items: center; }
     .modal-body { padding: 16px; }
   </style>
 </head>
 <body>
+
+  <!-- AUTH SCREEN -->
   <div id="authScreen" class="auth-wrapper">
     <div class="auth-card">
-      <div class="auth-brand"><h1>متجر رواج</h1><p>منصة الشحن الإلكتروني والوكلاء</p></div>
+      <div class="auth-brand">
+        <h1>متجر رواج</h1>
+        <p>منصة الشحن الإلكتروني والوكلاء</p>
+      </div>
       <div class="auth-tabs">
         <button class="auth-tab active" id="tabLogin" onclick="switchAuthTab('login')">تسجيل الدخول</button>
         <button class="auth-tab" id="tabRegister" onclick="switchAuthTab('register')">إنشاء حساب جديد</button>
       </div>
       <div id="authMsg" class="msg-box"></div>
+
+      <!-- Login Form -->
       <form id="loginForm" onsubmit="handleLogin(event)">
-        <div class="form-group"><label>البريد الإلكتروني</label><input type="email" id="loginUser" class="form-control" placeholder="example@gmail.com" dir="ltr" required /></div>
-        <div class="form-group"><label>كلمة المرور</label><input type="password" id="loginPass" class="form-control" placeholder="أدخل كلمة المرور" required /></div>
+        <div class="form-group">
+          <label>اسم المستخدم</label>
+          <input type="text" id="loginUser" class="form-control" placeholder="أدخل اسم المستخدم" required />
+        </div>
+        <div class="form-group">
+          <label>كلمة المرور</label>
+          <input type="password" id="loginPass" class="form-control" placeholder="أدخل كلمة المرور" required />
+        </div>
         <button type="submit" class="btn btn-primary">دخول إلى المتجر</button>
       </form>
+
+      <!-- Register Form -->
       <form id="registerForm" class="hidden" onsubmit="handleRegisterStep1(event)">
-        <div class="form-group"><label>اسم المستخدم</label><input type="text" id="regUser" class="form-control" required /></div>
-        <div class="form-group"><label>البريد الإلكتروني (Gmail)</label><input type="email" id="regEmail" class="form-control" dir="ltr" required /></div>
-        <div class="form-group"><label>رقم الهاتف / واتساب</label><input type="tel" id="regPhone" class="form-control" dir="ltr" required /></div>
-        <div class="form-group"><label>كلمة المرور</label><input type="password" id="regPass" class="form-control" required /></div>
-        <div class="form-group"><label>تأكيد كلمة المرور</label><input type="password" id="regPassConfirm" class="form-control" required /></div>
+        <div class="form-group">
+          <label>اسم المستخدم</label>
+          <input type="text" id="regUser" class="form-control" placeholder="مثال: ahmed_store" required />
+        </div>
+        <div class="form-group">
+          <label>البريد الإلكتروني (Gmail)</label>
+          <input type="email" id="regEmail" class="form-control" placeholder="example@gmail.com" dir="ltr" required />
+        </div>
+        <div class="form-group">
+          <label>رقم الهاتف / واتساب</label>
+          <input type="tel" id="regPhone" class="form-control" placeholder="09xxxxxxxx" dir="ltr" required />
+        </div>
+        <div class="form-group">
+          <label>كلمة المرور</label>
+          <input type="password" id="regPass" class="form-control" placeholder="كلمة المرور" required />
+        </div>
+        <div class="form-group">
+          <label>تأكيد كلمة المرور</label>
+          <input type="password" id="regPassConfirm" class="form-control" placeholder="أعد كتابة كلمة المرور" required />
+        </div>
         <button type="submit" class="btn btn-primary">إرسال كود التحقق إلى Gmail</button>
       </form>
+
+      <!-- OTP Verification Form -->
       <form id="otpForm" class="hidden" onsubmit="handleVerifyOtp(event)">
-        <p style="font-size:13px;color:var(--muted);margin-bottom:12px;">تم إرسال رمز تحقق إلى: <strong id="otpEmailDisplay" dir="ltr"></strong></p>
-        <div class="form-group"><label>رمز التحقق (OTP)</label><input type="text" id="otpInput" class="form-control" maxlength="6" dir="ltr" style="text-align:center;letter-spacing:6px;font-weight:800;font-size:20px;" required /></div>
+        <p style="font-size:13px; color:var(--muted); margin-bottom:12px;">
+          تم إرسال رمز تحقق مكوّن من 6 أرقام إلى بريدك الإلكتروني:
+          <strong id="otpEmailDisplay" dir="ltr"></strong>
+        </p>
+        <div class="form-group">
+          <label>رمز التحقق (OTP)</label>
+          <input type="text" id="otpInput" class="form-control" placeholder="000000" maxlength="6" dir="ltr" style="text-align:center; letter-spacing:6px; font-weight:800; font-size:20px;" required />
+        </div>
         <button type="submit" class="btn btn-green" style="margin-bottom:10px;">تأكيد وتفعيل الحساب</button>
-        <button type="button" id="resendOtpBtn" class="btn btn-outline" onclick="resendOtp()" disabled>إعادة إرسال الرمز (<span id="otpTimer">60</span>ث)</button>
+        <button type="button" id="resendOtpBtn" class="btn btn-outline" onclick="resendOtp()" disabled>
+          إعادة إرسال الرمز (<span id="otpTimer">60</span>ث)
+        </button>
+        <p style="font-size:11px; color:var(--muted); margin-top:10px; text-align:center;">
+          ملاحظة: يتم إرسال الرمز في وضع المحاكاة حالياً؛ للربط الفعلي مع البريد يُربط بـ EmailJS أو Firebase Auth.
+        </p>
       </form>
     </div>
   </div>
 
+  <!-- MAIN APP -->
   <div id="appScreen" class="hidden">
     <header class="topbar">
       <div class="topbar-right">
@@ -161,26 +371,76 @@
         <button class="btn-logout" onclick="logout()">خروج</button>
       </div>
     </header>
+
     <div class="ticker-bar">
       <div class="ticker-label">شريط الإعلانات</div>
-      <div class="ticker-content"><span class="ticker-text" id="tickerText">أهلاً بكم في متجر رواج — يرجى الانتباه قبل التحويل والتأكد من البيانات الصحيحة</span></div>
+      <div class="ticker-content">
+        <span class="ticker-text" id="tickerText">أهلاً بكم في متجر رواج — يرجى الانتباه قبل التحويل والتأكد من البيانات الصحيحة — خدمة عملاء على مدار الساعة</span>
+      </div>
       <button class="ticker-toggle" id="tickerToggle" onclick="toggleTicker()">||</button>
     </div>
+
     <main class="container" id="mainContent"></main>
   </div>
 
+  <!-- MODAL -->
   <div id="modalBackdrop" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal()">
     <div class="modal">
-      <div class="modal-header"><span id="modalTitle">عنوان</span><button onclick="closeModal()" style="background:none;border:none;color:#fff;font-size:20px;cursor:pointer;">×</button></div>
+      <div class="modal-header">
+        <span id="modalTitle">عنوان</span>
+        <button onclick="closeModal()" style="background:none;border:none;color:#fff;font-size:20px;cursor:pointer;">×</button>
+      </div>
       <div class="modal-body" id="modalBody"></div>
     </div>
   </div>
 
   <script>
+    // Exchange Rate SYP per USD
     const SYP_RATE = 14000;
+
+    // Default Seed Data
     const defaultData = {
+      users: [
+        { id: 1000, username: 'admin', password: '123456', email: 'admin@gmail.com', phone: '0900000000', role: 'admin', group: 'وكيل عام', balance: 824.54, debt: 0, totalOrders: 120, twoFA: false, deleted: false },
+        { id: 1155, username: 'rawaj_user', password: '123456', email: 'user@gmail.com', phone: '0911111111', role: 'user', group: 'وكيل', balance: 45.20, debt: 100.00, totalOrders: 18, twoFA: false, deleted: false }
+      ],
       products: [
-        { id: 'pubg', name: 'PUBG Mobile', image: 'https://placehold.co/300x300/0f172a/f59e0b?text=PUBG+Mobile', packages: [{ id: 'p1', name: '1800 UC عالمي 🔥', price: 22.85, capital: 21.50, showSyp: false }] }
+        {
+          id: 'pubg', name: 'PUBG Mobile',
+          image: 'https://placehold.co/300x300/0f172a/f59e0b?text=PUBG+Mobile',
+          packages: [
+            { id: 'p1', name: '1800 UC عالمي 🔥', price: 22.85, capital: 21.50, showSyp: false },
+            { id: 'p2', name: '3850 UC عالمي 🔥', price: 45.00, capital: 42.80, showSyp: false },
+            { id: 'p3', name: '8100 UC عالمي 🔥', price: 89.00, capital: 85.00, showSyp: false }
+          ]
+        },
+        {
+          id: 'syriatel', name: 'سيريتيل وحدات',
+          image: 'https://placehold.co/300x300/dc2626/ffffff?text=Syriatel',
+          packages: [
+            { id: 's1', name: '20.19 ( وحدة ) سيريتيل', price: 0.15, capital: 0.14, showSyp: true },
+            { id: 's2', name: '25.96 ( وحدات ) سيريتيل', price: 0.19, capital: 0.18, showSyp: true },
+            { id: 's3', name: '45.19 ( وحدة ) سيريتيل', price: 0.34, capital: 0.32, showSyp: true },
+            { id: 's4', name: '52.88 ( وحدات ) سيريتيل', price: 0.39, capital: 0.37, showSyp: true }
+          ]
+        },
+        {
+          id: 'mtn', name: 'وحدات MTN',
+          image: 'https://placehold.co/300x300/eab308/0f172a?text=MTN',
+          packages: [
+            { id: 'm1', name: '10 ( وحدات ) MTN', price: 0.08, capital: 0.07, showSyp: true },
+            { id: 'm2', name: '40 ( وحدة ) MTN', price: 0.32, capital: 0.30, showSyp: true },
+            { id: 'm3', name: '100 ( وحدة ) MTN', price: 0.78, capital: 0.74, showSyp: true }
+          ]
+        },
+        {
+          id: 'hapi', name: 'HAPI عربي',
+          image: 'https://placehold.co/300x300/f59e0b/ffffff?text=HAPI',
+          packages: [
+            { id: 'h1', name: 'HAPI x 10000', price: 1.50, capital: 1.35, showSyp: false },
+            { id: 'h2', name: 'HAPI x 50000', price: 7.20, capital: 6.70, showSyp: false }
+          ]
+        }
       ],
       orders: [],
       activities: []
@@ -192,7 +452,9 @@
       localStorage.setItem('rawaj_store_db_v2', JSON.stringify(defaultData));
       return JSON.parse(JSON.stringify(defaultData));
     }
-    function saveDB() { localStorage.setItem('rawaj_store_db_v2', JSON.stringify(db)); }
+    function saveDB() {
+      localStorage.setItem('rawaj_store_db_v2', JSON.stringify(db));
+    }
 
     let db = loadDB();
     let currentUser = null;
@@ -203,19 +465,39 @@
     let otpInterval = null;
     let uploadedProductImgBase64 = '';
 
-    async function fetchUserProfile(userId, fallbackEmail = '') {
-      const { data, error } = await sb.from('profiles').select('*').eq('id', userId).single();
-      if (error || !data) return null;
-      return {
-        ...data,
-        email: data.email || fallbackEmail,
-        group: data.group || (data.role === 'admin' ? 'وكيل عام' : 'زبون'),
-        balance: Number(data.balance ?? 0),
-        debt: Number(data.debt ?? 0),
-        totalOrders: Number(data.total_orders ?? 0)
-      };
+    // History Navigation (Phone Back Button)
+    window.addEventListener('popstate', (e) => {
+      if (!currentUser) return;
+      if (!document.getElementById('modalBackdrop').classList.contains('hidden')) {
+        closeModal(true);
+        return;
+      }
+      if (e.state && e.state.page) {
+        currentPage = e.state.page;
+        selectedProductId = e.state.productId || null;
+        renderPage();
+      } else {
+        currentPage = 'home';
+        selectedProductId = null;
+        renderPage();
+      }
+    });
+
+    function navigate(page, productId = null) {
+      // RBAC Protection
+      const adminOnly = ['users', 'customerOrders', 'sendBalance', 'pricing', 'debts', 'profits', 'adminPanel', 'api'];
+      if (adminOnly.includes(page) && currentUser.role !== 'admin') {
+        alert('هذه الصفحة مخصصة للمدير فقط.');
+        return;
+      }
+      currentPage = page;
+      selectedProductId = productId;
+      history.pushState({ page, productId }, '', '#' + page);
+      renderPage();
+      window.scrollTo(0, 0);
     }
 
+    // Auth Logic
     function showAuthMsg(text, type) {
       const el = document.getElementById('authMsg');
       el.textContent = text;
@@ -230,13 +512,17 @@
       document.getElementById('authMsg').className = 'msg-box';
     }
 
-    async function handleLogin(e) {
+    function handleLogin(e) {
       e.preventDefault();
-      const email = document.getElementById('loginUser').value.trim();
-      const password = document.getElementById('loginPass').value;
-      const { data, error } = await sb.auth.signInWithPassword({ email, password });
-      if (error) return showAuthMsg(error.message || 'بيانات الدخول غير صحيحة', 'error');
-      currentUser = (await fetchUserProfile(data.user.id, data.user.email)) || { id: data.user.id, username: data.user.email, email: data.user.email, role: 'user', group: 'زبون', balance: 0, debt: 0, totalOrders: 0 };
+      const u = document.getElementById('loginUser').value.trim();
+      const p = document.getElementById('loginPass').value;
+      const found = db.users.find(x => !x.deleted && (x.username === u || x.email === u) && x.password === p);
+      if (!found) {
+        showAuthMsg('الحساب غير موجود في المتجر أو بيانات الدخول غير صحيحة', 'error');
+        return;
+      }
+      currentUser = found;
+      localStorage.setItem('rawaj_session_id', String(found.id));
       enterApp();
     }
 
@@ -247,8 +533,20 @@
       const phone = document.getElementById('regPhone').value.trim();
       const password = document.getElementById('regPass').value;
       const confirmPass = document.getElementById('regPassConfirm').value;
-      if (!email.endsWith('@gmail.com')) return showAuthMsg('يرجى إدخال بريد بصيغة @gmail.com', 'error');
-      if (password !== confirmPass) return showAuthMsg('كلمة المرور وتأكيدها غير متطابقين', 'error');
+
+      if (!email.endsWith('@gmail.com')) {
+        showAuthMsg('يرجى إدخال بريد إلكتروني صحيح بصيغة @gmail.com', 'error');
+        return;
+      }
+      if (password !== confirmPass) {
+        showAuthMsg('كلمة المرور وتأكيد كلمة المرور غير متطابقتين', 'error');
+        return;
+      }
+      if (db.users.some(x => x.username === username || x.email === email)) {
+        showAuthMsg('اسم المستخدم أو البريد الإلكتروني مسجل مسبقاً', 'error');
+        return;
+      }
+
       pendingReg = { username, email, phone, password };
       sendOtp();
       document.getElementById('registerForm').classList.add('hidden');
@@ -258,16 +556,20 @@
 
     function sendOtp() {
       generatedOtp = String(Math.floor(100000 + Math.random() * 900000));
-      showAuthMsg('رمز التحقق (محاكاة): ' + generatedOtp, 'info');
+      showAuthMsg('تم إرسال رمز التحقق (محاكاة): ' + generatedOtp, 'info');
       let time = 60;
       const btn = document.getElementById('resendOtpBtn');
       btn.disabled = true;
+      document.getElementById('otpTimer').textContent = time;
       clearInterval(otpInterval);
       otpInterval = setInterval(() => {
         time--;
-        const t = document.getElementById('otpTimer');
-        if (t) t.textContent = time;
-        if (time <= 0) { clearInterval(otpInterval); btn.disabled = false; btn.textContent = 'إعادة إرسال الرمز'; }
+        document.getElementById('otpTimer').textContent = time;
+        if (time <= 0) {
+          clearInterval(otpInterval);
+          btn.disabled = false;
+          btn.textContent = 'إعادة إرسال الرمز';
+        }
       }, 1000);
     }
     function resendOtp() {
@@ -275,22 +577,33 @@
       sendOtp();
     }
 
-    async function handleVerifyOtp(e) {
+    function handleVerifyOtp(e) {
       e.preventDefault();
-      if (document.getElementById('otpInput').value.trim() !== generatedOtp) return showAuthMsg('رمز التحقق غير صحيح', 'error');
-      const { data, error } = await sb.auth.signUp({
-        email: pendingReg.email,
-        password: pendingReg.password,
-        options: { data: { username: pendingReg.username, phone: pendingReg.phone } }
-      });
-      if (error) return showAuthMsg(error.message || 'تعذر إنشاء الحساب', 'error');
-      clearInterval(otpInterval);
-      if (!data.session) {
-        showAuthMsg('تم إنشاء الحساب، يرجى تأكيد البريد الإلكتروني ثم تسجيل الدخول.', 'info');
-        switchAuthTab('login');
+      const input = document.getElementById('otpInput').value.trim();
+      if (input !== generatedOtp) {
+        showAuthMsg('رمز التحقق غير صحيح، يرجى المحاولة مرة أخرى', 'error');
         return;
       }
-      currentUser = (await fetchUserProfile(data.user.id, data.user.email)) || { id: data.user.id, username: pendingReg.username, email: pendingReg.email, phone: pendingReg.phone, role: 'user', group: 'زبون', balance: 0, debt: 0, totalOrders: 0 };
+      const nextId = Math.max(...db.users.map(u => u.id), 1000) + 1;
+      const newUser = {
+        id: nextId,
+        username: pendingReg.username,
+        email: pendingReg.email,
+        phone: pendingReg.phone,
+        password: pendingReg.password,
+        role: 'user',
+        group: 'زبون',
+        balance: 0,
+        debt: 0,
+        totalOrders: 0,
+        twoFA: false,
+        deleted: false
+      };
+      db.users.push(newUser);
+      saveDB();
+      clearInterval(otpInterval);
+      currentUser = newUser;
+      localStorage.setItem('rawaj_session_id', String(newUser.id));
       enterApp();
     }
 
@@ -298,12 +611,12 @@
       document.getElementById('authScreen').classList.add('hidden');
       document.getElementById('appScreen').classList.remove('hidden');
       updateTopbar();
+      history.replaceState({ page: 'home' }, '', '#home');
       currentPage = 'home';
       renderPage();
     }
 
-    async function logout() {
-      await sb.auth.signOut();
+    function logout() {
       currentUser = null;
       localStorage.removeItem('rawaj_session_id');
       document.getElementById('appScreen').classList.add('hidden');
@@ -312,10 +625,11 @@
     }
 
     function updateTopbar() {
-      if (!currentUser) return;
-      document.getElementById('topBalance').textContent = '$' + Number(currentUser.balance ?? 0).toFixed(2);
-      document.getElementById('topUserId').textContent = 'ID:' + (currentUser.user_seq || currentUser.id);
-      document.getElementById('topUsername').textContent = currentUser.username || currentUser.email || 'user';
+      const fresh = db.users.find(u => u.id === currentUser.id);
+      if (fresh) currentUser = fresh;
+      document.getElementById('topBalance').textContent = '$' + currentUser.balance.toFixed(2);
+      document.getElementById('topUserId').textContent = 'ID:' + currentUser.id;
+      document.getElementById('topUsername').textContent = currentUser.username;
     }
 
     function toggleTicker() {
@@ -325,22 +639,35 @@
       b.textContent = t.classList.contains('paused') ? '▶' : '||';
     }
 
-    function navigate(page, productId = null) {
-      const adminOnly = ['users', 'customerOrders', 'sendBalance', 'pricing', 'debts', 'profits', 'adminPanel', 'api'];
-      if (adminOnly.includes(page) && currentUser?.role !== 'admin') return alert('هذه الصفحة مخصصة للمدير فقط.');
-      currentPage = page;
-      selectedProductId = productId;
-      renderPage();
-      window.scrollTo(0, 0);
+    function logActivity(userId, desc, balAfter, debtAfter) {
+      const now = new Date();
+      db.activities.unshift({
+        id: db.activities.length + 1,
+        userId,
+        desc,
+        balAfter: Number(balAfter).toFixed(2),
+        debtAfter: Number(debtAfter).toFixed(2),
+        date: now.toISOString().slice(0, 10),
+        time: now.toTimeString().slice(0, 8)
+      });
+      saveDB();
     }
 
+    // Modal Helpers
     function openModal(title, html) {
       document.getElementById('modalTitle').textContent = title;
       document.getElementById('modalBody').innerHTML = html;
       document.getElementById('modalBackdrop').classList.remove('hidden');
+      history.pushState({ page: currentPage, productId: selectedProductId, modal: true }, '');
     }
-    function closeModal() { document.getElementById('modalBackdrop').classList.add('hidden'); }
+    function closeModal(fromPop = false) {
+      document.getElementById('modalBackdrop').classList.add('hidden');
+      if (!fromPop && history.state && history.state.modal) {
+        history.back();
+      }
+    }
 
+    // Render Pages
     function renderPage() {
       updateTopbar();
       const mc = document.getElementById('mainContent');
@@ -353,90 +680,511 @@
         case 'balances': renderBalances(mc); break;
         case 'password': renderPassword(mc); break;
         case 'profile': renderProfile(mc); break;
+        case 'sendBalance': renderSendBalance(mc); break;
+        case 'debts': renderDebts(mc); break;
+        case 'pricing': renderPricing(mc); break;
         case 'users': renderUsers(mc); break;
+        case 'customerOrders': renderCustomerOrders(mc); break;
         case 'adminPanel': renderAdminPanel(mc); break;
-        default: mc.innerHTML = `<div class="panel"><div class="panel-header">قيد التطوير</div><div class="panel-body">هذا القسم قيد التجهيز.</div></div>`;
+        default:
+          mc.innerHTML = `<div class="panel"><div class="panel-header">قيد التطوير</div><div class="panel-body">هذه القسم قيد التجهيز وسيتم تفعيله قريباً.</div></div>`;
       }
     }
 
     function renderHome(mc) {
-      const isAdmin = currentUser?.role === 'admin';
+      const isAdmin = currentUser.role === 'admin';
       const tiles = [
         { id: 'products', title: 'منتجاتي', icon: '🛒', bg: 'linear-gradient(135deg,#f59e0b,#d97706)', show: true },
         { id: 'orders', title: 'طلباتي', icon: '📦', bg: 'linear-gradient(135deg,#10b981,#059669)', show: true },
         { id: 'activities', title: 'النشاطات', icon: '📋', bg: 'linear-gradient(135deg,#0284c7,#0369a1)', show: true },
         { id: 'balances', title: 'الأرصدة والحسابات', icon: '💰', bg: 'linear-gradient(135deg,#8b5cf6,#6d28d9)', show: true },
         { id: 'users', title: 'المستخدمين', icon: '👥', bg: 'linear-gradient(135deg,#ec4899,#be185d)', show: isAdmin },
+        { id: 'customerOrders', title: 'طلبات الزبائن', icon: '🧾', bg: 'linear-gradient(135deg,#14b8a6,#0f766e)', show: isAdmin },
+        { id: 'sendBalance', title: 'إرسال رصيد', icon: '💸', bg: 'linear-gradient(135deg,#22c55e,#15803d)', show: isAdmin },
+        { id: 'pricing', title: 'التسعير', icon: '🏷️', bg: 'linear-gradient(135deg,#f97316,#c2410c)', show: isAdmin },
+        { id: 'debts', title: 'الديون', icon: '📉', bg: 'linear-gradient(135deg,#ef4444,#b91c1c)', show: isAdmin },
         { id: 'adminPanel', title: 'لوحة التحكم', icon: '⚙️', bg: 'linear-gradient(135deg,#0f172a,#334155)', show: isAdmin },
         { id: 'password', title: 'تعديل كلمة المرور', icon: '🔐', bg: 'linear-gradient(135deg,#6366f1,#4338ca)', show: true },
         { id: 'profile', title: 'بياناتي', icon: '👤', bg: 'linear-gradient(135deg,#64748b,#475569)', show: true }
       ].filter(t => t.show);
-      mc.innerHTML = `<div class="home-grid">${tiles.map(t => `<div class="menu-tile" onclick="navigate('${t.id}')"><div class="menu-icon" style="background:${t.bg}">${t.icon}</div><div class="menu-title">${t.title}</div></div>`).join('')}</div>`;
+
+      mc.innerHTML = `<div class="home-grid">${tiles.map(t => `
+        <div class="menu-tile" onclick="navigate('${t.id}')">
+          <div class="menu-icon" style="background:${t.bg}">${t.icon}</div>
+          <div class="menu-title">${t.title}</div>
+        </div>
+      `).join('')}</div>`;
     }
 
-    async function renderUsers(mc) {
-      mc.innerHTML = `<div class="panel"><div class="panel-header">المستخدمون</div><div class="panel-body">جاري التحميل...</div></div>`;
-      const { data, error } = await sb.from('profiles').select('*').order('user_seq', { ascending: false });
-      if (error) {
-        mc.innerHTML = `<div class="panel"><div class="panel-header">المستخدمون</div><div class="panel-body">${error.message}</div></div>`;
-        return;
-      }
-      const rows = (data || []).map(u => `
-        <tr>
-          <td>#${u.user_seq || u.id}</td>
-          <td>${u.username || u.email || '-'}</td>
-          <td>${u.group || (u.role === 'admin' ? 'وكيل عام' : 'زبون')}</td>
-          <td class="col-bal">$${Number(u.balance ?? 0).toFixed(2)}</td>
-          <td class="col-debt">$${Number(u.debt ?? 0).toFixed(2)}</td>
-          <td class="col-total">${Number(u.total_orders ?? 0)}</td>
-        </tr>
-      `).join('');
+    function renderProducts(mc) {
+      mc.innerHTML = `
+        <div class="form-group">
+          <input type="text" id="prodSearch" class="form-control" placeholder="البحث عن منتجات..." oninput="filterProducts(this.value)" />
+        </div>
+        <div class="products-grid" id="productsGrid"></div>
+      `;
+      filterProducts('');
+    }
+
+    function filterProducts(q) {
+      const grid = document.getElementById('productsGrid');
+      const list = db.products.filter(p => p.name.toLowerCase().includes(q.toLowerCase()));
+      grid.innerHTML = list.map(p => `
+        <div class="product-card" onclick="navigate('productDetail', '${p.id}')">
+          <div class="product-name-bar">${p.name}</div>
+          <div class="product-img-wrap">
+            <img src="${p.image}" alt="${p.name}" />
+          </div>
+        </div>
+      `).join('') || '<p style="grid-column:1/-1;text-align:center;color:var(--muted);">لا توجد منتجات مطابقة</p>';
+    }
+
+    function renderProductDetail(mc, prodId) {
+      const prod = db.products.find(p => p.id === prodId);
+      if (!prod) return navigate('products');
       mc.innerHTML = `
         <div class="panel">
-          <div class="panel-header"><span>المستخدمون</span><button class="btn btn-sm btn-outline" onclick="renderUsers(document.getElementById('mainContent'))">تحديث</button></div>
-          <div class="panel-body table-wrap">
-            <table><thead><tr><th>ID</th><th>الاسم</th><th>المجموعة</th><th>الرصيد</th><th>الدين</th><th>مجموع الطلبات</th></tr></thead><tbody>${rows || '<tr><td colspan="6">لا يوجد مستخدمون.</td></tr>'}</tbody></table>
+          <div class="panel-header navy">
+            <span>${prod.name}</span>
+            <button class="btn btn-sm btn-primary" onclick="history.back()">رجوع</button>
+          </div>
+          <div class="panel-body">
+            <div class="packages-list">
+              ${prod.packages.map(pkg => {
+                const priceText = pkg.showSyp
+                  ? `${(pkg.price * SYP_RATE).toFixed(2)} ليرة || $${pkg.price.toFixed(2)}`
+                  : `$${pkg.price.toFixed(2)}`;
+                return `
+                  <div class="pkg-card" onclick="openOrderModal('${prod.id}', '${pkg.id}')">
+                    <div class="pkg-price-badge">${priceText}</div>
+                    <div class="pkg-img"><img src="${prod.image}" alt="${prod.name}" /></div>
+                    <div class="pkg-info">${pkg.name}</div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
           </div>
         </div>
       `;
     }
 
-    function renderProducts(mc) {
-      mc.innerHTML = `<div class="products-grid">${db.products.map(p => `<div class="product-card" onclick="navigate('productDetail','${p.id}')"><div class="product-name-bar">${p.name}</div><div class="product-img-wrap"><img src="${p.image}" alt="${p.name}" /></div></div>`).join('')}</div>`;
-    }
-    function renderProductDetail(mc, prodId) {
+    function openOrderModal(prodId, pkgId) {
       const prod = db.products.find(p => p.id === prodId);
-      if (!prod) return navigate('products');
-      mc.innerHTML = `<div class="panel"><div class="panel-header navy"><span>${prod.name}</span><button class="btn btn-sm btn-primary" onclick="navigate('products')">رجوع</button></div><div class="panel-body"><div class="packages-list">${prod.packages.map(pkg => `<div class="pkg-card"><div class="pkg-price-badge">$${Number(pkg.price).toFixed(2)}</div><div class="pkg-img"><img src="${prod.image}" /></div><div class="pkg-info">${pkg.name}</div></div>`).join('')}</div></div></div>`;
-    }
-    function renderOrders(mc) { mc.innerHTML = `<div class="panel"><div class="panel-header">طلباتي</div><div class="panel-body">لا توجد طلبات حتى الآن.</div></div>`; }
-    function renderActivities(mc) { mc.innerHTML = `<div class="panel"><div class="panel-header">النشاطات</div><div class="panel-body">لا توجد نشاطات مسجلة.</div></div>`; }
-    function renderBalances(mc) {
-      mc.innerHTML = `<div class="bal-card"><div class="bal-icon" style="background:var(--green);">$</div><div class="bal-info"><div class="bal-title">رصيدي الحالي</div><div class="bal-val" style="color:var(--green-dark);">$${Number(currentUser.balance ?? 0).toFixed(2)}</div></div></div>`;
-    }
-    function renderAdminPanel(mc) {
-      mc.innerHTML = `<div class="panel"><div class="panel-header navy">لوحة التحكم</div><div class="panel-body">إدارة المنتجات والباقات (ربط Supabase قيد الإكمال).</div></div>`;
-    }
-    function renderPassword(mc) {
-      mc.innerHTML = `<div class="panel"><div class="panel-header navy">تعديل كلمة المرور</div><div class="panel-body"><form onsubmit="handleChangePass(event)"><div class="form-group"><input type="password" id="newPass" class="form-control" placeholder="كلمة المرور الجديدة" required /></div><button type="submit" class="btn btn-navy">حفظ كلمة المرور</button></form></div></div>`;
-    }
-    async function handleChangePass(e) {
-      e.preventDefault();
-      const password = document.getElementById('newPass').value;
-      const { error } = await sb.auth.updateUser({ password });
-      if (error) return alert(error.message);
-      alert('تم تغيير كلمة المرور بنجاح');
-    }
-    function renderProfile(mc) {
-      mc.innerHTML = `<div class="panel"><div class="panel-header navy">بياناتي</div><div class="panel-body"><div><strong>الاسم:</strong> ${currentUser.username}</div><div><strong>البريد:</strong> ${currentUser.email || '-'}</div><div><strong>المجموعة:</strong> ${currentUser.group}</div></div></div>`;
+      const pkg = prod.packages.find(x => x.id === pkgId);
+      openModal('تنفيذ طلب: ' + pkg.name, `
+        <p style="font-size:14px;font-weight:700;margin-bottom:10px;">السعر: <span style="color:var(--green-dark);">$${pkg.price.toFixed(2)}</span></p>
+        <div class="form-group">
+          <label>رقم الحساب / الآيدي / الهاتف</label>
+          <input type="text" id="orderTarget" class="form-control" placeholder="أدخل الرقم المطلوب الشحن له" required />
+        </div>
+        <button class="btn btn-green" onclick="confirmOrder('${prod.id}', '${pkg.id}')">تأكيد الشراء</button>
+      `);
     }
 
-    (async function init() {
-      const { data: { session }, error } = await sb.auth.getSession();
-      if (error || !session?.user) return;
-      const profile = await fetchUserProfile(session.user.id, session.user.email);
-      currentUser = profile || { id: session.user.id, username: session.user.email, email: session.user.email, role: 'user', group: 'زبون', balance: 0, debt: 0, totalOrders: 0 };
-      enterApp();
+    function confirmOrder(prodId, pkgId) {
+      const target = document.getElementById('orderTarget').value.trim();
+      if (!target) return alert('يرجى إدخال رقم الحساب أو الهاتف');
+      const prod = db.products.find(p => p.id === prodId);
+      const pkg = prod.packages.find(x => x.id === pkgId);
+      if (currentUser.balance < pkg.price) return alert('رصيدك غير كافٍ لإتمام هذه العملية');
+
+      currentUser.balance -= pkg.price;
+      currentUser.totalOrders = (currentUser.totalOrders || 0) + 1;
+      const now = new Date();
+      db.orders.unshift({
+        id: 'ORD-' + Math.floor(10000 + Math.random() * 90000),
+        userId: currentUser.id,
+        username: currentUser.username,
+        product: prod.name,
+        pkg: pkg.name,
+        price: pkg.price,
+        target,
+        status: 'مكتمل',
+        fav: false,
+        date: now.toISOString().slice(0, 10),
+        time: now.toTimeString().slice(0, 5)
+      });
+      logActivity(currentUser.id, `شراء ${pkg.name} للرقم ${target}`, currentUser.balance, currentUser.debt);
+      saveDB();
+      closeModal();
+      alert('تم تنفيذ الطلب بنجاح!');
+      renderPage();
+    }
+
+    function renderOrders(mc) {
+      const myOrders = db.orders.filter(o => o.userId === currentUser.id);
+      mc.innerHTML = `
+        <div class="panel">
+          <div class="panel-header">طلباتي</div>
+          <div class="panel-body">
+            ${myOrders.length ? myOrders.map(o => `
+              <div class="order-card">
+                <div class="order-fav ${o.fav ? 'active' : ''}" onclick="toggleFav('${o.id}')">★</div>
+                <div style="flex:1;">
+                  <div style="font-weight:800;">${o.pkg}</div>
+                  <div style="font-size:12px;color:var(--muted);">رقم الطلب: ${o.id} | المستلم: ${o.target}</div>
+                  <div style="font-size:12px;color:var(--green-dark);font-weight:700;">$${o.price.toFixed(2)} — ${o.status}</div>
+                </div>
+                <div style="font-size:11px;color:var(--muted);text-align:left;">${o.date}<br>${o.time}</div>
+              </div>
+            `).join('') : '<p style="text-align:center;color:var(--muted);">لا توجد طلبات حتى الآن.</p>'}
+          </div>
+        </div>
+      `;
+    }
+    function toggleFav(id) {
+      const o = db.orders.find(x => x.id === id);
+      if (o) { o.fav = !o.fav; saveDB(); renderPage(); }
+    }
+
+    function renderActivities(mc) {
+      const list = currentUser.role === 'admin'
+        ? db.activities
+        : db.activities.filter(a => a.userId === currentUser.id);
+      mc.innerHTML = `
+        <div class="panel">
+          <div class="panel-header">سجل النشاطات</div>
+          <div class="panel-body table-wrap">
+            <table>
+              <thead>
+                <tr><th>#</th><th>النشاط</th><th>الرصيد بعد</th><th>الديون بعد</th><th>التاريخ</th><th>الوقت</th></tr>
+              </thead>
+              <tbody>
+                ${list.length ? list.map(a => `
+                  <tr>
+                    <td>${a.id}</td>
+                    <td>${a.desc}</td>
+                    <td class="col-bal">$${a.balAfter}</td>
+                    <td class="col-debt">$${a.debtAfter}</td>
+                    <td>${a.date}</td>
+                    <td>${a.time}</td>
+                  </tr>
+                `).join('') : '<tr><td colspan="6">لا توجد نشاطات مسجلة.</td></tr>'}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderBalances(mc) {
+      const isAdmin = currentUser.role === 'admin';
+      const totalResellerBal = db.users.filter(u => u.role === 'user').reduce((s, u) => s + u.balance, 0);
+      const totalResellerDebt = db.users.filter(u => u.role === 'user').reduce((s, u) => s + u.debt, 0);
+      mc.innerHTML = `
+        <div class="bal-card">
+          <div class="bal-icon" style="background:var(--green);">$</div>
+          <div class="bal-info"><div class="bal-title">رصيدي الحالي</div><div class="bal-val" style="color:var(--green-dark);">$${currentUser.balance.toFixed(2)}</div></div>
+        </div>
+        <div class="bal-card">
+          <div class="bal-icon" style="background:var(--red);">$</div>
+          <div class="bal-info"><div class="bal-title">ديوني</div><div class="bal-val" style="color:var(--red-dark);">$${currentUser.debt.toFixed(2)}</div></div>
+        </div>
+        ${isAdmin ? `
+        <div class="bal-card">
+          <div class="bal-icon" style="background:#059669;">$</div>
+          <div class="bal-info"><div class="bal-title">المرابح (الأرباح)</div><div class="bal-val" style="color:#059669;">$0.00</div></div>
+        </div>
+        <div class="bal-card">
+          <div class="bal-icon" style="background:var(--blue);">$</div>
+          <div class="bal-info"><div class="bal-title">رصيد البائعين</div><div class="bal-val" style="color:var(--blue);">$${totalResellerBal.toFixed(2)}</div></div>
+        </div>
+        <div class="bal-card">
+          <div class="bal-icon" style="background:#b91c1c;">$</div>
+          <div class="bal-info"><div class="bal-title">ديون البائعين</div><div class="bal-val" style="color:#b91c1c;">$${totalResellerDebt.toFixed(2)}</div></div>
+        </div>` : ''}
+      `;
+    }
+
+    function renderSendBalance(mc) {
+      const options = db.users.filter(u => !u.deleted).map(u => `<option value="${u.id}">#${u.id} - ${u.username} - الرصيد: $${u.balance.toFixed(2)}</option>`).join('');
+      mc.innerHTML = `
+        <div class="panel">
+          <div class="panel-header">إرسال رصيد</div>
+          <div class="panel-body">
+            <form onsubmit="handleSendBalance(event)">
+              <div class="form-group"><label>المستخدم</label><select id="sbUser" class="form-control">${options}</select></div>
+              <div class="form-group"><label>الرصيد ($)</label><input type="number" step="0.01" id="sbAmount" class="form-control" placeholder="المبلغ" required /></div>
+              <div class="form-group"><label>ملاحظة</label><input type="text" id="sbNote" class="form-control" placeholder="ملاحظة" /></div>
+              <div class="switch-row">
+                <span style="font-weight:700;font-size:14px;">مدفوع</span>
+                <label class="switch"><input type="checkbox" id="sbPaid" /><span class="slider"></span></label>
+              </div>
+              <div class="form-group"><label>كلمة مرور العملية</label><input type="password" id="sbPass" class="form-control" placeholder="أدخل كلمة مرور حسابك للتأكيد" required /></div>
+              <button type="submit" class="btn btn-green">إرسال</button>
+            </form>
+          </div>
+        </div>
+      `;
+    }
+
+    function handleSendBalance(e) {
+      e.preventDefault();
+      const pass = document.getElementById('sbPass').value;
+      if (pass !== currentUser.password) return alert('كلمة مرور العملية غير صحيحة');
+      const uid = Number(document.getElementById('sbUser').value);
+      const amount = Number(document.getElementById('sbAmount').value);
+      const paid = document.getElementById('sbPaid').checked;
+      const target = db.users.find(u => u.id === uid);
+      if (!target || amount <= 0) return;
+
+      if (!confirm(`هل أنت متأكد من إرسال $${amount.toFixed(2)} إلى ${target.username}؟`)) return;
+      target.balance += amount;
+      if (!paid) target.debt += amount;
+      logActivity(target.id, `استلام رصيد $${amount.toFixed(2)} (${paid ? 'مدفوع' : 'دين'})`, target.balance, target.debt);
+      saveDB();
+      alert('تم إرسال الرصيد بنجاح');
+      renderPage();
+    }
+
+    function renderDebts(mc) {
+      const options = db.users.filter(u => !u.deleted).map(u => `<option value="${u.id}">#${u.id} - ${u.username} - الدين: $${u.debt.toFixed(2)}</option>`).join('');
+      mc.innerHTML = `
+        <div class="panel">
+          <div class="panel-header" style="background:var(--red);">خصم دين</div>
+          <div class="panel-body">
+            <form onsubmit="handleDeductDebt(event)">
+              <div class="form-group"><label>المستخدم</label><select id="ddUser" class="form-control">${options}</select></div>
+              <div class="form-group"><label>المبلغ ($)</label><input type="number" step="0.01" id="ddAmount" class="form-control" placeholder="المبلغ" required /></div>
+              <div class="form-group"><label>ملاحظة</label><input type="text" id="ddNote" class="form-control" placeholder="ملاحظة" /></div>
+              <div class="form-group"><label>كلمة مرور العملية</label><input type="password" id="ddPass" class="form-control" placeholder="أدخل كلمة مرور حسابك للتأكيد" required /></div>
+              <button type="submit" class="btn btn-red">خصم دين</button>
+            </form>
+          </div>
+        </div>
+      `;
+    }
+
+    function handleDeductDebt(e) {
+      e.preventDefault();
+      if (document.getElementById('ddPass').value !== currentUser.password) return alert('كلمة مرور العملية غير صحيحة');
+      const uid = Number(document.getElementById('ddUser').value);
+      const amount = Number(document.getElementById('ddAmount').value);
+      const target = db.users.find(u => u.id === uid);
+      if (!target || amount <= 0) return;
+
+      if (!confirm(`تأكيد خصم دين بقيمة $${amount.toFixed(2)} من ${target.username}؟`)) return;
+      target.debt = Math.max(0, target.debt - amount);
+      logActivity(target.id, `خصم دين بقيمة $${amount.toFixed(2)}`, target.balance, target.debt);
+      saveDB();
+      alert('تم خصم الدين بنجاح');
+      renderPage();
+    }
+
+    function renderPricing(mc) {
+      let rows = [];
+      let idx = 1;
+      db.products.forEach(p => {
+        p.packages.forEach(pkg => {
+          rows.push(`
+            <tr>
+              <td>${idx++}</td>
+              <td>${pkg.name}</td>
+              <td class="col-capital">$${pkg.capital.toFixed(2)} | ${(pkg.capital * SYP_RATE).toFixed(0)} ل.س</td>
+              <td><input type="number" step="0.01" class="form-control" style="padding:6px;width:90px;margin:auto;" value="${pkg.price}" onchange="updatePkgPrice('${p.id}','${pkg.id}',this.value)" /></td>
+            </tr>
+          `);
+        });
+      });
+      mc.innerHTML = `
+        <div class="panel">
+          <div class="panel-header">قائمة التسعير</div>
+          <div class="panel-body table-wrap">
+            <table>
+              <thead><tr><th>#</th><th>اسم العنصر</th><th>رأس المال</th><th>سعر البيع ($)</th></tr></thead>
+              <tbody>${rows.join('')}</tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+    function updatePkgPrice(pid, pkgId, val) {
+      const p = db.products.find(x => x.id === pid);
+      const pkg = p.packages.find(x => x.id === pkgId);
+      pkg.price = Number(val);
+      saveDB();
+    }
+
+    function renderUsers(mc) {
+      mc.innerHTML = `
+        <div class="panel">
+          <div class="panel-header">المستخدمون</div>
+          <div class="panel-body table-wrap">
+            <table>
+              <thead><tr><th>ID</th><th>الاسم</th><th>المجموعة</th><th>الرصيد</th><th>الدين</th><th>مجموع الطلبات</th></tr></thead>
+              <tbody>
+                ${db.users.filter(u => !u.deleted).map(u => `
+                  <tr>
+                    <td>#${u.id}</td>
+                    <td>${u.username}</td>
+                    <td>${u.group}</td>
+                    <td class="col-bal">$${u.balance.toFixed(2)}</td>
+                    <td class="col-debt">$${u.debt.toFixed(2)}</td>
+                    <td class="col-total">${u.totalOrders || 0}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderCustomerOrders(mc) {
+      mc.innerHTML = `
+        <div class="panel">
+          <div class="panel-header">طلبات الزبائن</div>
+          <div class="panel-body">
+            ${db.orders.length ? db.orders.map(o => `
+              <div class="order-card">
+                <div style="flex:1;">
+                  <div style="font-weight:800;">${o.username} — ${o.pkg}</div>
+                  <div style="font-size:12px;color:var(--muted);">رقم الطلب: ${o.id} | المستلم: ${o.target} | $${o.price.toFixed(2)}</div>
+                </div>
+                <div style="font-size:11px;color:var(--muted);">${o.date}<br>${o.time}</div>
+              </div>
+            `).join('') : '<p style="text-align:center;color:var(--muted);">لا توجد طلبات من الزبائن بعد.</p>'}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderAdminPanel(mc) {
+      mc.innerHTML = `
+        <div class="panel">
+          <div class="panel-header navy">إضافة منتج / قائمة جديدة</div>
+          <div class="panel-body">
+            <form onsubmit="handleAddProduct(event)">
+              <div class="form-group">
+                <label>اسم المنتج</label>
+                <input type="text" id="newProdName" class="form-control" placeholder="مثال: Free Fire" required />
+              </div>
+              <div class="upload-box" onclick="document.getElementById('newProdFile').click()">
+                <div style="font-weight:700;font-size:13px;">اختر صورة المنتج (رفع من الجهاز)</div>
+                <input type="file" id="newProdFile" accept="image/*" class="hidden" onchange="handleProductImageUpload(event)" />
+                <img id="newProdPreview" class="upload-preview hidden" />
+              </div>
+              <div class="form-group">
+                <label>أو رابط الصورة (اختياري)</label>
+                <input type="url" id="newProdUrl" class="form-control" placeholder="https://..." dir="ltr" />
+              </div>
+              <button type="submit" class="btn btn-green">+ إضافة المنتج</button>
+            </form>
+          </div>
+        </div>
+        ${db.products.map(p => `
+          <div class="panel">
+            <div class="panel-header" style="background:#f8fafc;color:var(--navy);border-bottom:1px solid var(--border);">
+              <span>${p.name}</span>
+              <button class="btn btn-sm btn-red" onclick="deleteProduct('${p.id}')">حذف</button>
+            </div>
+            <div class="panel-body">
+              <div style="display:flex;gap:8px;margin-bottom:10px;">
+                <input type="text" id="pkgName-${p.id}" class="form-control" placeholder="اسم الباقة" />
+                <input type="number" step="0.01" id="pkgPrice-${p.id}" class="form-control" style="width:110px;" placeholder="السعر $" />
+                <button class="btn btn-sm btn-green" onclick="addPackage('${p.id}')">+</button>
+              </div>
+              <ul style="list-style:none;font-size:13px;">
+                ${p.packages.map(pkg => `<li style="padding:4px 0;border-bottom:1px solid #f1f5f9;">• ${pkg.name} — $${pkg.price.toFixed(2)}</li>`).join('')}
+              </ul>
+            </div>
+          </div>
+        `).join('')}
+      `;
+    }
+
+    function handleProductImageUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(evt) {
+        uploadedProductImgBase64 = evt.target.result;
+        const img = document.getElementById('newProdPreview');
+        img.src = uploadedProductImgBase64;
+        img.classList.remove('hidden');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function handleAddProduct(e) {
+      e.preventDefault();
+      const name = document.getElementById('newProdName').value.trim();
+      const url = document.getElementById('newProdUrl').value.trim();
+      const image = uploadedProductImgBase64 || url || `https://placehold.co/300x300/0f172a/f59e0b?text=${encodeURIComponent(name)}`;
+      db.products.unshift({ id: 'prod_' + Date.now(), name, image, packages: [] });
+      uploadedProductImgBase64 = '';
+      saveDB();
+      renderPage();
+    }
+
+    function deleteProduct(id) {
+      if (!confirm('حذف المنتج نهائياً؟')) return;
+      db.products = db.products.filter(p => p.id !== id);
+      saveDB();
+      renderPage();
+    }
+
+    function addPackage(prodId) {
+      const name = document.getElementById('pkgName-' + prodId).value.trim();
+      const price = Number(document.getElementById('pkgPrice-' + prodId).value);
+      if (!name || !price) return;
+      const p = db.products.find(x => x.id === prodId);
+      p.packages.push({ id: 'pkg_' + Date.now(), name, price, capital: Number((price * 0.92).toFixed(2)), showSyp: false });
+      saveDB();
+      renderPage();
+    }
+
+    function renderPassword(mc) {
+      mc.innerHTML = `
+        <div class="panel">
+          <div class="panel-header navy">تعديل كلمة المرور</div>
+          <div class="panel-body">
+            <form onsubmit="handleChangePass(event)">
+              <div class="form-group"><input type="password" id="oldPass" class="form-control" placeholder="كلمة المرور الحالية" required /></div>
+              <div class="form-group"><input type="password" id="newPass" class="form-control" placeholder="كلمة المرور الجديدة" required /></div>
+              <div class="form-group"><input type="password" id="newPassConfirm" class="form-control" placeholder="تأكيد كلمة المرور الجديدة" required /></div>
+              <button type="submit" class="btn btn-navy">حفظ كلمة المرور</button>
+            </form>
+          </div>
+        </div>
+      `;
+    }
+
+    function handleChangePass(e) {
+      e.preventDefault();
+      const oldP = document.getElementById('oldPass').value;
+      const newP = document.getElementById('newPass').value;
+      const confP = document.getElementById('newPassConfirm').value;
+      if (oldP !== currentUser.password) return alert('كلمة المرور الحالية غير صحيحة');
+      if (newP !== confP) return alert('كلمة المرور الجديدة وتأكيدها غير متطابقتين');
+      currentUser.password = newP;
+      saveDB();
+      alert('تم تغيير كلمة المرور بنجاح');
+      renderPage();
+    }
+
+    function renderProfile(mc) {
+      mc.innerHTML = `
+        <div class="panel">
+          <div class="panel-header navy">بياناتي</div>
+          <div class="panel-body" style="font-size:14px;line-height:2;">
+            <div><strong>الاسم:</strong> ${currentUser.username}</div>
+            <div><strong>المعرّف (ID):</strong> #${currentUser.id}</div>
+            <div><strong>البريد الإلكتروني:</strong> ${currentUser.email || '-'}</div>
+            <div><strong>الهاتف:</strong> ${currentUser.phone || '-'}</div>
+            <div><strong>المجموعة:</strong> ${currentUser.group}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    // Auto restore session
+    (function init() {
+      const sid = localStorage.getItem('rawaj_session_id');
+      if (sid) {
+        const u = db.users.find(x => String(x.id) === sid && !x.deleted);
+        if (u) { currentUser = u; enterApp(); }
+      }
     })();
   </script>
 </body>
